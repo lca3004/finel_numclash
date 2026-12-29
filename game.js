@@ -2468,6 +2468,32 @@
     state.mode = "MAP";
   });
 
+
+  // תפריט מתקפל למובייל לרוחב
+  const mobileMenuBtn = $("mobile-menu-btn");
+  const topBarEl = document.querySelector(".top-bar");
+  if (mobileMenuBtn && topBarEl) {
+    const closeMobileMenu = () => {
+      topBarEl.classList.remove("mobile-open");
+      mobileMenuBtn.textContent = "☰";
+    };
+    mobileMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = topBarEl.classList.toggle("mobile-open");
+      mobileMenuBtn.textContent = open ? "✕" : "☰";
+    });
+    topBarEl.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => {
+        if (b.id !== "mute-btn") closeMobileMenu();
+      });
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (topBarEl.classList.contains("mobile-open") && !e.target.closest(".top-bar") && !e.target.closest("#mobile-menu-btn")) {
+        closeMobileMenu();
+      }
+    });
+  }
+
   initJoystick();
   requestAnimationFrame(gameLoop);
 
