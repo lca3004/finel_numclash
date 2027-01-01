@@ -2220,28 +2220,93 @@
     state.mode = "MAP";
   });
 
+  let lbCache = { leaders: [], schools: [] };
+  let lbActiveTab = "players";
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function rankIcon(i) {
+    return i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1;
+  }
+
+  function renderLeaderboardTab() {
+    const playersWrap = $("lb-players-wrap");
+    const schoolsWrap = $("lb-schools-wrap");
+    if (playersWrap) playersWrap.classList.toggle("hidden", lbActiveTab !== "players");
+    if (schoolsWrap) schoolsWrap.classList.toggle("hidden", lbActiveTab !== "schools");
+    document.querySelectorAll(".lb-tabs .shop-tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.lbtab === lbActiveTab);
+    });
+
+    if (lbActiveTab === "players") {
+      const tbody = $("leaderboard-tbody");
+      tbody.innerHTML = "";
+      const list = lbCache.leaders || [];
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5">עדיין אין שחקנים רשומים.</td></tr>`;
+      } else {
+        list.forEach((u, i) => {
+          const place = u.school_name
+            ? escHtml(u.school_name)
+            : u.school
+              ? escHtml(u.school)
+              : "חופשי";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${rankIcon(i)}</td>
+            <td><strong>${escHtml(u.username)}</strong></td>
+            <td style="font-size:0.8rem;color:#cbd5e1">${place}</td>
+            <td>${u.score}</td>
+            <td>${u.creatures_captured}/6</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    } else {
+      const tbody = $("leaderboard-schools-tbody");
+      tbody.innerHTML = "";
+      const list = lbCache.schools || [];
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">עדיין אין בתי ספר או כיתות בתחרות.</td></tr>`;
+      } else {
+        list.forEach((c, i) => {
+          const teacherLabel = c.teacher_name
+            ? `${escHtml(c.teacher_name)} (${escHtml(c.code)})`
+            : escHtml(c.code);
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${rankIcon(i)}</td>
+            <td><strong>${escHtml(c.school_name || c.code)}</strong></td>
+            <td style="font-size:0.8rem">${teacherLabel}</td>
+            <td>${c.students}</td>
+            <td><strong>${c.avg_score}</strong></td>
+            <td>${c.total_score}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  document.querySelectorAll(".lb-tabs .shop-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      lbActiveTab = btn.dataset.lbtab || "players";
+      renderLeaderboardTab();
+    });
+  });
+
   $("leaderboard-btn").addEventListener("click", async () => {
     state.mode = "LEADERBOARD";
     keysHeld.clear();
     resetJoystick();
-    const data = await api("/api/leaderboard");
-    const tbody = $("leaderboard-tbody");
-    tbody.innerHTML = "";
-    if (data.leaders.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5">עדיין אין שחקנים רשומים.</td></tr>`;
-    } else {
-      data.leaders.forEach((u, i) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</td>
-          <td>${u.username}</td>
-          <td>${u.score}</td>
-          <td>${u.creatures_captured}/6</td>
-          <td>${formatTime(u.play_time_seconds)}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
+    lbCache = await api("/api/leaderboard");
+    renderLeaderboardTab();
     $("leaderboard-modal").classList.remove("hidden");
   });
   $("leaderboard-close-btn").addEventListener("click", () => {
@@ -2290,8 +2355,23 @@
     keysHeld.clear();
     resetJoystick();
     const data = await api("/api/admin/users");
+    const ci = data.class_info || {};
+    const classCode = ci.code || data.school || "";
     const schoolBadge = $("admin-school-badge");
-    if (schoolBadge) schoolBadge.textContent = `בי"ס: ${data.school || "RAMON4"}`;
+    if (schoolBadge) schoolBadge.textContent = classCode ? `קוד: ${classCode}` : "";
+    const titleEl = $("admin-class-title");
+    if (titleEl) {
+      const parts = [ci.school_name, ci.teacher_name].filter(Boolean);
+      titleEl.innerHTML = `${escHtml(parts.join(" · "))} <span class="admin-code-big">${escHtml(classCode)}</span>`;
+    }
+    const noteEl = $("admin-class-note");
+    if (noteEl) {
+      noteEl.textContent = `תלמידים רשומים בכיתה זו: ${(data.users || []).length} (המורה רואה רק את תלמידי הקוד הזה)`;
+    }
+    const copyBtn = $("copy-class-link-btn");
+    if (copyBtn) {
+      copyBtn.dataset.code = classCode;
+    }
     const tbody = $("admin-tbody");
     tbody.innerHTML = "";
 
@@ -2377,7 +2457,7 @@
       const data = await api("/api/register", "POST", {
         username: $("username-input").value,
         password: $("password-input").value,
-        school: schoolEl ? schoolEl.value : "RAMON4",
+        school: schoolEl ? schoolEl.value.trim() : "",
       });
       await enterGameWithUser(data.user);
     } catch (err) { showAuthError(err.message); }
@@ -2562,6 +2642,137 @@
   }
   window.addEventListener("resize", resizeMapCanvas);
   window.addEventListener("orientationchange", () => setTimeout(resizeMapCanvas, 150));
+
+  // =========================================================
+  // לשוניות תלמיד / מורה, בדיקת קוד כיתה חיה, וקישור הזמנה
+  // =========================================================
+  function showTeacherError(msg) {
+    const el = $("teacher-auth-error");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+  function hideTeacherError() {
+    const el = $("teacher-auth-error");
+    if (el) el.classList.add("hidden");
+  }
+
+  function setAuthTab(tab) {
+    const isTeacher = tab === "teacher";
+    const sTab = $("auth-tab-student");
+    const tTab = $("auth-tab-teacher");
+    const sPanel = $("auth-student-panel");
+    const tPanel = $("auth-teacher-panel");
+    if (sTab) sTab.classList.toggle("active", !isTeacher);
+    if (tTab) tTab.classList.toggle("active", isTeacher);
+    if (sPanel) sPanel.classList.toggle("hidden", isTeacher);
+    if (tPanel) tPanel.classList.toggle("hidden", !isTeacher);
+    hideAuthError();
+    hideTeacherError();
+  }
+
+  if ($("auth-tab-student")) $("auth-tab-student").addEventListener("click", () => setAuthTab("student"));
+  if ($("auth-tab-teacher")) $("auth-tab-teacher").addEventListener("click", () => setAuthTab("teacher"));
+
+  let lookupTimer = null;
+  async function runSchoolLookup(rawCode) {
+    const statusEl = $("school-lookup-status");
+    if (!statusEl) return;
+    const code = String(rawCode || "").trim().toUpperCase();
+    if (!code) {
+      statusEl.className = "school-lookup-status hidden";
+      statusEl.textContent = "";
+      return;
+    }
+    statusEl.className = "school-lookup-status info";
+    statusEl.textContent = "בודק קוד כיתה...";
+    try {
+      const res = await api("/api/class/lookup", "POST", { code });
+      if (res && res.found && res.class_info) {
+        const ci = res.class_info;
+        const details = [
+          ci.school_name,
+          ci.teacher_name ? `· ${ci.teacher_name}` : "",
+        ].filter(Boolean).join(" ");
+        statusEl.className = "school-lookup-status ok";
+        statusEl.textContent = `✓ ${details}`;
+      } else {
+        statusEl.className = "school-lookup-status err";
+        statusEl.textContent = "הקוד לא נמצא — בדקו עם המורה או השאירו ריק למשחק חופשי";
+      }
+    } catch (_) {
+      statusEl.className = "school-lookup-status hidden";
+    }
+  }
+
+  const schoolInputEl = $("school-input");
+  if (schoolInputEl) {
+    schoolInputEl.addEventListener("input", () => {
+      clearTimeout(lookupTimer);
+      lookupTimer = setTimeout(() => runSchoolLookup(schoolInputEl.value), 250);
+    });
+    // מילוי אוטומטי אם הגיעו דרך קישור הזמנה ?school=CODE
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlSchool = params.get("school");
+      if (urlSchool) {
+        schoolInputEl.value = urlSchool.trim().toUpperCase();
+        runSchoolLookup(schoolInputEl.value);
+      }
+    } catch (_) {}
+  }
+
+  if ($("teacher-login-btn")) {
+    $("teacher-login-btn").addEventListener("click", async () => {
+      hideTeacherError();
+      try {
+        const data = await api("/api/login", "POST", {
+          username: $("teacher-username-input").value,
+          password: $("teacher-password-input").value,
+        });
+        await enterGameWithUser(data.user);
+        if (data.user && data.user.role === "admin") {
+          await openAdminModal();
+        }
+      } catch (err) {
+        showTeacherError(err.message);
+      }
+    });
+  }
+
+  if ($("teacher-register-btn")) {
+    $("teacher-register-btn").addEventListener("click", async () => {
+      hideTeacherError();
+      try {
+        const data = await api("/api/teacher/register", "POST", {
+          username: $("teacher-username-input").value,
+          password: $("teacher-password-input").value,
+          school_name: $("teacher-school-name").value,
+          teacher_name: $("teacher-name").value,
+        });
+        await enterGameWithUser(data.user);
+        const code = data.class_info ? data.class_info.code : "";
+        showToast(`הכיתה נפתחה! קוד הכיתה: ${code}`, "success");
+        await openAdminModal();
+      } catch (err) {
+        showTeacherError(err.message);
+      }
+    });
+  }
+
+  if ($("copy-class-link-btn")) {
+    $("copy-class-link-btn").addEventListener("click", async () => {
+      const code = $("copy-class-link-btn").dataset.code || "";
+      if (!code) return;
+      const inviteUrl = `${window.location.origin}${window.location.pathname}?school=${encodeURIComponent(code)}`;
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        showToast(`קישור לכיתה הועתק! (${code})`, "success");
+      } catch (_) {
+        window.prompt("העתק את קישור ההזמנה לכיתה:", inviteUrl);
+      }
+    });
+  }
 
   initJoystick();
   requestAnimationFrame(gameLoop);

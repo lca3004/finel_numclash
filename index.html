@@ -4,52 +4,93 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NumClash — הרפתקת לוח הכפל והקלפים</title>
-  <link rel="stylesheet" href="./style.css?v=16" />
+  <link rel="stylesheet" href="./style.css?v=18" />
 </head>
 <body>
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- מסך התחברות / הרשמה / אורח -->
+  <!-- מסך התחברות / הרשמה / מורה / אורח -->
   <section id="auth-screen" class="auth-wrapper">
     <div class="auth-card">
       <h1 class="brand-title">NumClash</h1>
       <p class="brand-subtitle">משחק הרפתקאות, קלפים ולוח הכפל</p>
 
-      <div class="form-group">
-        <label for="username-input">שם משתמש (Username)</label>
-        <input id="username-input" type="text" placeholder="הקלידו שם משתמש..." autocomplete="username" />
+      <div class="auth-tabs">
+        <button id="auth-tab-student" class="auth-tab-btn active" type="button">🎓 תלמיד</button>
+        <button id="auth-tab-teacher" class="auth-tab-btn" type="button">👩‍🏫 מורה / פתיחת כיתה</button>
       </div>
 
-      <div class="form-group">
-        <label for="password-input">סיסמה (Password)</label>
-        <input id="password-input" type="password" placeholder="הקלידו סיסמה..." autocomplete="current-password" />
+      <!-- פאנל תלמיד -->
+      <div id="auth-student-panel">
+        <div class="form-group">
+          <label for="username-input">שם משתמש (Username)</label>
+          <input id="username-input" type="text" placeholder="הקלידו שם משתמש..." autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label for="password-input">סיסמה (Password)</label>
+          <input id="password-input" type="password" placeholder="הקלידו סיסמה..." autocomplete="current-password" />
+        </div>
+
+        <div class="form-group">
+          <label for="grade-select">רמת קושי במשחק</label>
+          <select id="grade-select">
+            <option value="1-2">כיתות א'–ב' (חיבור וחיסור)</option>
+            <option value="3-4" selected>כיתות ג'–ד' (לוח הכפל עד 100)</option>
+            <option value="5-6">כיתות ה'–ו' (חילוק וסדר פעולות)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="school-input">קוד כיתה מהמורה (אופציונלי)</label>
+          <input id="school-input" type="text" placeholder="אין לך קוד? השאר ריק למשחק חופשי" maxlength="12" autocomplete="off" />
+          <div id="school-lookup-status" class="school-lookup-status hidden"></div>
+        </div>
+
+        <div id="auth-error" class="error-msg hidden"></div>
+
+        <div class="auth-buttons">
+          <button id="login-btn" class="btn btn-primary" type="button">התחברות</button>
+          <button id="register-btn" class="btn btn-success" type="button">הרשמה (תלמיד חדש)</button>
+          <button id="guest-btn" class="btn btn-secondary" type="button">כניסה כאורח (Guest)</button>
+        </div>
+
+        <div class="demo-hint">
+          <strong>חשבון לדוגמה:</strong>
+          <code>player1</code> / <code>1234</code> (קוד: <code>RAMON4</code>)
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="grade-select">רמת קושי / כיתה</label>
-        <select id="grade-select">
-          <option value="1-2">כיתות א'–ב' (חיבור וחיסור)</option>
-          <option value="3-4" selected>כיתות ג'–ד' (לוח הכפל עד 100)</option>
-          <option value="5-6">כיתות ה'–ו' (חילוק וסדר פעולות)</option>
-        </select>
-      </div>
+      <!-- פאנל מורה / פתיחת כיתה -->
+      <div id="auth-teacher-panel" class="hidden">
+        <div class="form-group">
+          <label for="teacher-username-input">שם משתמש למורה</label>
+          <input id="teacher-username-input" type="text" placeholder="הקלידו שם משתמש..." autocomplete="username" />
+        </div>
 
-      <div class="form-group">
-        <label for="school-input">קוד בית ספר / כיתה (להרשמה)</label>
-        <input id="school-input" type="text" placeholder="לדוגמה: RAMON4" maxlength="12" value="RAMON4" />
-      </div>
+        <div class="form-group">
+          <label for="teacher-password-input">סיסמה</label>
+          <input id="teacher-password-input" type="password" placeholder="הקלידו סיסמה..." autocomplete="current-password" />
+        </div>
 
-      <div id="auth-error" class="error-msg hidden"></div>
+        <button id="teacher-login-btn" class="btn btn-primary" type="button" style="width:100%">כניסה ללוח המורה</button>
 
-      <div class="auth-buttons">
-        <button id="login-btn" class="btn btn-primary">התחברות</button>
-        <button id="register-btn" class="btn btn-success">הרשמה (ילד חדש)</button>
-        <button id="guest-btn" class="btn btn-secondary">כניסה כאורח (Guest)</button>
-      </div>
+        <div class="auth-section-title">פתיחת כיתה חדשה וקבלת קוד אוטומטי</div>
 
-      <div class="demo-hint">
-        <strong>חשבונות לדוגמה:</strong><br />
-        ילד: <code>player1</code> / <code>1234</code>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="teacher-school-name">שם בית הספר</label>
+            <input id="teacher-school-name" type="text" placeholder='לדוגמה: בי"ס רמון' maxlength="40" />
+          </div>
+          <div class="form-group">
+            <label for="teacher-name">שם המורה / כיתה</label>
+            <input id="teacher-name" type="text" placeholder="לדוגמה: נועה - ד'2" maxlength="30" />
+          </div>
+        </div>
+
+        <div id="teacher-auth-error" class="error-msg hidden"></div>
+
+        <button id="teacher-register-btn" class="btn btn-success" type="button" style="width:100%">פתיחת כיתה חדשה וקבלת קוד</button>
       </div>
     </div>
   </section>
@@ -309,24 +350,25 @@
     </div>
   </div>
 
-  <!-- מודאל טבלת שיאים (תלמידים + בתי ספר) -->
+  <!-- מודאל טבלת שיאים (שחקנים / כיתות ובתי ספר) -->
   <div id="leaderboard-modal" class="modal hidden">
-    <div class="modal-card">
+    <div class="modal-card lb-modal-card">
       <div class="admin-head">
         <h2>🏆 טבלת השיאים</h2>
         <button id="leaderboard-close-btn" class="btn btn-secondary btn-sm">סגור</button>
       </div>
-      <div class="shop-tabs">
-        <button id="lb-tab-players" class="shop-tab-btn active" data-lbtab="players">🏆 תלמידים</button>
-        <button id="lb-tab-schools" class="shop-tab-btn" data-lbtab="schools">🏫 בתי ספר</button>
+      <div class="lb-tabs">
+        <button id="lb-tab-players" class="shop-tab-btn active" data-lbtab="players">👤 שחקנים</button>
+        <button id="lb-tab-schools" class="shop-tab-btn" data-lbtab="schools">🏫 בתי ספר / כיתות</button>
       </div>
-      <div id="lb-players-wrap">
+
+      <div id="lb-players-wrap" class="table-scroll">
         <table class="admin-table">
           <thead>
             <tr>
               <th>#</th>
               <th>שחקן</th>
-              <th>קוד</th>
+              <th>בית ספר / כיתה</th>
               <th>ניקוד</th>
               <th>יצורים</th>
             </tr>
@@ -334,12 +376,14 @@
           <tbody id="leaderboard-tbody"></tbody>
         </table>
       </div>
-      <div id="lb-schools-wrap" class="hidden">
+
+      <div id="lb-schools-wrap" class="hidden table-scroll">
         <table class="admin-table">
           <thead>
             <tr>
               <th>#</th>
-              <th>קוד בי"ס</th>
+              <th>בית ספר</th>
+              <th>כיתה / מורה</th>
               <th>תלמידים</th>
               <th>ממוצע לתלמיד</th>
               <th>סה"כ</th>
@@ -366,8 +410,15 @@
   <div id="admin-modal" class="modal hidden">
     <div class="modal-card admin-card">
       <div class="admin-head">
-        <h2>לוח בקרה למנהל <span id="admin-school-badge" class="role-badge"></span></h2>
+        <h2>לוח בקרה למורה <span id="admin-school-badge" class="role-badge"></span></h2>
         <button id="admin-close-btn" class="btn btn-secondary btn-sm">סגור</button>
+      </div>
+      <div id="admin-meta-bar" class="admin-meta-bar">
+        <div>
+          <div id="admin-class-title"></div>
+          <div id="admin-class-note" class="admin-class-note"></div>
+        </div>
+        <button id="copy-class-link-btn" class="btn btn-info btn-sm" type="button">📋 העתק קישור לכיתה</button>
       </div>
       <div class="table-scroll">
         <table class="admin-table">
@@ -392,7 +443,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./local_api.js?v=16"></script>
-  <script src="./game.js?v=16"></script>
+  <script src="./local_api.js?v=18"></script>
+  <script src="./game.js?v=18"></script>
 </body>
 </html>

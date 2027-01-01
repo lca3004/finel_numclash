@@ -1,12 +1,19 @@
 /* local_api.js — NumClash Cloud Backend (Firebase Firestore + localStorage fallback)
- * מסנכרן משתמשים, קודי בתי ספר, טבלת שיאים (תלמידים ובתי ספר), 20 הישגים,
+ * מסנכרן תלמידים, מורים, כיתות (בית ספר + עיר + שכבה + שם מורה),
+ * 4 טבלאות שיאים (שחקנים / כיתות לפי שכבה / בתי ספר / ערים), 20 הישגים,
  * סקינים, וניתוח עמודות לוח הכפל בזמן אמת בין כל הטלפונים והמחשבים!
  */
 (() => {
   const MAP_DATA = {"world_map": [[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], [1, 2, 2, 0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 8, 8, 8, 9, 8, 8, 8, 8, 8, 8, 8, 8, 8, 9], [1, 2, 2, 0, 1, 0, 2, 2, 0, 0, 1, 0, 0, 0, 8, 9, 8, 8, 8, 9, 8, 8, 8, 8, 8, 8, 8, 9], [1, 0, 0, 0, 1, 0, 0, 0, 0, 2, 2, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 9, 8, 8, 8, 8, 8, 9], [1, 0, 1, 0, 0, 0, 1, 0, 0, 2, 2, 0, 10, 10, 10, 8, 8, 9, 8, 8, 8, 8, 8, 8, 8, 9, 8, 9], [1, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 10, 0, 0, 8, 8, 8, 8, 8, 9, 8, 8, 8, 8, 8, 8, 9], [1, 2, 2, 0, 2, 2, 0, 1, 0, 0, 10, 10, 10, 10, 10, 10, 10, 8, 8, 8, 8, 8, 8, 9, 8, 8, 8, 9], [1, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 0, 0, 0, 0, 0, 10, 10, 5, 5, 5, 6, 5, 5, 5, 5, 5, 6], [1, 0, 0, 0, 10, 10, 10, 10, 10, 10, 0, 0, 0, 10, 0, 0, 0, 10, 5, 7, 7, 5, 5, 5, 7, 7, 5, 6], [3, 4, 4, 4, 4, 0, 0, 0, 0, 10, 0, 0, 10, 10, 10, 0, 0, 10, 5, 7, 7, 5, 6, 5, 7, 7, 5, 6], [3, 3, 4, 4, 4, 4, 0, 0, 0, 10, 10, 10, 10, 0, 10, 10, 10, 10, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6], [3, 3, 3, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 5, 5, 5, 6, 5, 5, 7, 7, 5, 5, 6], [3, 3, 3, 4, 4, 4, 4, 4, 0, 0, 1, 0, 0, 10, 0, 5, 5, 5, 5, 5, 5, 5, 5, 7, 7, 5, 5, 6], [3, 3, 4, 4, 3, 3, 4, 4, 4, 0, 0, 0, 0, 10, 5, 5, 6, 5, 7, 7, 5, 6, 5, 5, 5, 5, 5, 6], [3, 4, 4, 4, 3, 3, 4, 4, 4, 0, 0, 1, 0, 5, 5, 5, 5, 5, 7, 7, 5, 5, 5, 5, 6, 5, 5, 6], [3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 5, 7, 7, 5, 5, 5, 5, 5, 5, 7, 7, 5, 5, 5, 6], [3, 3, 4, 4, 4, 4, 3, 3, 4, 0, 1, 0, 5, 5, 7, 7, 5, 6, 5, 5, 5, 5, 7, 7, 5, 6, 5, 6], [3, 3, 4, 4, 4, 4, 3, 3, 4, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 6, 5, 5, 5, 5, 5, 5, 5, 6], [3, 3, 3, 4, 4, 4, 4, 4, 4, 0, 0, 0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6], [3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]], "player_start": {"row": 9, "col": 13}, "creatures": [{"id": "c1", "name": "עליף", "element": "עשב", "color": "#16A34A", "max_hearts": 3, "row": 3, "col": 7, "difficulty": 1, "is_boss": false, "zone": "יער", "desc": "יצור יער ידידותי המתחבא בדשא הגבוה."}, {"id": "c2", "name": "מימו", "element": "מים", "color": "#0284C7", "max_hearts": 3, "row": 15, "col": 4, "difficulty": 1, "is_boss": false, "zone": "חוף ואגם", "desc": "יצור מים זריז המשתכשך ליד האגם."}, {"id": "c3", "name": "להבון", "element": "אש", "color": "#EA580C", "max_hearts": 4, "row": 10, "col": 23, "difficulty": 2, "is_boss": false, "zone": "מדבר ולהבה", "desc": "שועל אש שובב במזרח המדברי."}, {"id": "c4", "name": "ברקיק", "element": "ברק", "color": "#EAB308", "max_hearts": 4, "row": 16, "col": 19, "difficulty": 2, "is_boss": false, "zone": "מדבר ולהבה", "desc": "יצור חשמלי מהיר בין הקקטוסים."}, {"id": "c5", "name": "סלעון", "element": "אדמה", "color": "#78716C", "max_hearts": 4, "row": 4, "col": 22, "difficulty": 2, "is_boss": false, "zone": "הרי האבן", "desc": "גולם אבן קשוח עם גבישי ענבר."}, {"id": "boss", "name": "מגה-קלקול (בוס)", "element": "דרקון", "color": "#9333EA", "max_hearts": 5, "row": 2, "col": 25, "difficulty": 3, "is_boss": true, "zone": "מצודת הבוס", "desc": "הדרקון האגדי! מופיע רק לאחר הבסת 5 יצורים שונים."}], "chests": [{"id": "ch2", "column": 2, "row": 7, "col": 11}, {"id": "ch3", "column": 3, "row": 2, "col": 3}, {"id": "ch4", "column": 4, "row": 11, "col": 6}, {"id": "ch5", "column": 5, "row": 5, "col": 13}, {"id": "ch6", "column": 6, "row": 14, "col": 15}, {"id": "ch7", "column": 7, "row": 9, "col": 21}, {"id": "ch8", "column": 8, "row": 3, "col": 16}, {"id": "ch9", "column": 9, "row": 17, "col": 24}], "stations": [{"id": "shop", "kind": "shop", "label": "חנות", "row": 8, "col": 11}, {"id": "heal", "kind": "heal", "label": "ריפוי", "row": 8, "col": 15}]};
   const USERS_KEY = "numclash_users_v1";
+  const CLASSES_KEY = "numclash_classes_v1";
   const SESSION_KEY = "numclash_session_v1";
-  const DEFAULT_SCHOOL = "RAMON4";
+  const DEFAULT_SCHOOL_CODE = "RAMON4";
+  const DEFAULT_SCHOOL_NAME = 'בי"ס רמון';
+  const DEFAULT_CITY = "חיפה";
+  const DEFAULT_GRADE = "ד'";
+  const DEFAULT_TEACHER = "הנהלה";
+  const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   // הגדרות Firebase לפרויקט numclash
   const FIREBASE_CONFIG = {
@@ -32,10 +39,18 @@
   }
 
   const USERS_COL = "numclash_users";
+  const CLASSES_COL = "numclash_classes";
 
-  function normalizeSchool(raw) {
-    const cleaned = String(raw || DEFAULT_SCHOOL).trim().toUpperCase().replace(/[^A-Z0-9א-ת_-]/g, "");
-    return cleaned.slice(0, 12) || DEFAULT_SCHOOL;
+  function normalizeCode(raw) {
+    return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9א-ת_-]/g, "").slice(0, 12);
+  }
+
+  function normalizeLabel(raw) {
+    return String(raw || "").trim().replace(/\s+/g, " ");
+  }
+
+  function normalizeGroupKey(raw) {
+    return normalizeLabel(raw).replace(/["״'׳]/g, "").toLowerCase();
   }
 
   function randInt(min, max) {
@@ -55,6 +70,21 @@
     return { shirt: "blue", hat: "cap", skin: "none", owned: ["shirt_blue", "hat_cap", "skin_none"] };
   }
 
+  function seededClasses() {
+    const today = new Date().toISOString().slice(0, 10);
+    return [
+      {
+        code: DEFAULT_SCHOOL_CODE,
+        school_name: DEFAULT_SCHOOL_NAME,
+        city: DEFAULT_CITY,
+        grade: DEFAULT_GRADE,
+        teacher_name: DEFAULT_TEACHER,
+        owner_username: "admin",
+        created_at: today,
+      },
+    ];
+  }
+
   function seededUsers() {
     const today = new Date().toISOString().slice(0, 10);
     return [
@@ -63,7 +93,11 @@
         username: "player1",
         password: "1234",
         role: "child",
-        school: DEFAULT_SCHOOL,
+        school: DEFAULT_SCHOOL_CODE,
+        school_name: DEFAULT_SCHOOL_NAME,
+        city: DEFAULT_CITY,
+        class_grade: DEFAULT_GRADE,
+        teacher_name: DEFAULT_TEACHER,
         games_played: 0,
         play_time_seconds: 0,
         score: 0,
@@ -78,7 +112,11 @@
         username: "admin",
         password: "admin123",
         role: "admin",
-        school: DEFAULT_SCHOOL,
+        school: DEFAULT_SCHOOL_CODE,
+        school_name: DEFAULT_SCHOOL_NAME,
+        city: DEFAULT_CITY,
+        class_grade: DEFAULT_GRADE,
+        teacher_name: DEFAULT_TEACHER,
         games_played: 0,
         play_time_seconds: 0,
         score: 0,
@@ -89,6 +127,23 @@
         column_stats: {},
       },
     ];
+  }
+
+  function loadLocalClasses() {
+    try {
+      const raw = localStorage.getItem(CLASSES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (_) {}
+    const s = seededClasses();
+    localStorage.setItem(CLASSES_KEY, JSON.stringify(s));
+    return s;
+  }
+
+  function saveLocalClasses(classes) {
+    try { localStorage.setItem(CLASSES_KEY, JSON.stringify(classes)); } catch (_) {}
   }
 
   function loadLocalUsers() {
@@ -112,11 +167,24 @@
     return String(username || "").trim().toLowerCase();
   }
 
+  async function ensureSeedClassesInCloud() {
+    if (!firestoreDb) return;
+    try {
+      for (const c of seededClasses()) {
+        const ref = firestoreDb.collection(CLASSES_COL).doc(c.code);
+        const snap = await ref.get();
+        if (!snap.exists) {
+          await ref.set(c);
+        }
+      }
+    } catch (_) {}
+  }
+
   async function ensureSeedInCloud() {
     if (!firestoreDb) return;
     try {
-      const seeds = seededUsers();
-      for (const u of seeds) {
+      await ensureSeedClassesInCloud();
+      for (const u of seededUsers()) {
         const ref = firestoreDb.collection(USERS_COL).doc(docIdFor(u.username));
         const snap = await ref.get();
         if (!snap.exists) {
@@ -124,6 +192,74 @@
         }
       }
     } catch (_) {}
+  }
+
+  async function fetchAllClasses() {
+    if (firestoreDb) {
+      try {
+        const snap = await firestoreDb.collection(CLASSES_COL).get();
+        if (snap.empty) {
+          await ensureSeedClassesInCloud();
+          const retry = await firestoreDb.collection(CLASSES_COL).get();
+          const list = retry.docs.map((d) => ({ ...d.data(), code: normalizeCode(d.data().code || d.id) }));
+          saveLocalClasses(list);
+          return list;
+        }
+        const list = snap.docs.map((d) => ({ ...d.data(), code: normalizeCode(d.data().code || d.id) }));
+        saveLocalClasses(list);
+        return list;
+      } catch (_) {}
+    }
+    return loadLocalClasses();
+  }
+
+  async function fetchClassByCode(rawCode) {
+    const code = normalizeCode(rawCode);
+    if (!code) return null;
+    if (firestoreDb) {
+      try {
+        const snap = await firestoreDb.collection(CLASSES_COL).doc(code).get();
+        if (snap.exists) {
+          return { ...snap.data(), code: normalizeCode(snap.data().code || snap.id) };
+        }
+        if (code === DEFAULT_SCHOOL_CODE) {
+          await ensureSeedClassesInCloud();
+          const snap2 = await firestoreDb.collection(CLASSES_COL).doc(code).get();
+          if (snap2.exists) return { ...snap2.data(), code };
+        }
+        return null;
+      } catch (_) {}
+    }
+    const local = loadLocalClasses();
+    return local.find((c) => normalizeCode(c.code) === code) || null;
+  }
+
+  async function upsertClass(classInfo) {
+    const code = normalizeCode(classInfo.code);
+    const data = { ...classInfo, code };
+    const local = loadLocalClasses();
+    const idx = local.findIndex((c) => normalizeCode(c.code) === code);
+    if (idx >= 0) local[idx] = data;
+    else local.push(data);
+    saveLocalClasses(local);
+    if (firestoreDb) {
+      try {
+        await firestoreDb.collection(CLASSES_COL).doc(code).set(data, { merge: true });
+      } catch (_) {}
+    }
+    return data;
+  }
+
+  function generateUniqueClassCode(existingCodes) {
+    const taken = new Set((existingCodes || []).map((c) => normalizeCode(c)));
+    for (let attempt = 0; attempt < 50; attempt++) {
+      let code = "";
+      for (let i = 0; i < 5; i++) {
+        code += CODE_ALPHABET[randInt(0, CODE_ALPHABET.length - 1)];
+      }
+      if (!taken.has(code)) return code;
+    }
+    return "C" + String(Date.now()).slice(-4);
   }
 
   async function fetchAllUsers() {
@@ -169,9 +305,8 @@
     const data = {
       ...u,
       id: key,
-      school: normalizeSchool(u.school),
+      school: normalizeCode(u.school),
     };
-    // עדכון מקומי מיידי (גיבוי)
     const local = loadLocalUsers();
     const idx = local.findIndex((x) => docIdFor(x.username) === key);
     if (idx >= 0) local[idx] = data;
@@ -235,7 +370,11 @@
       id: docIdFor(u.username),
       username: u.username,
       role: u.role || "child",
-      school: normalizeSchool(u.school),
+      school: normalizeCode(u.school),
+      school_name: normalizeLabel(u.school_name),
+      city: normalizeLabel(u.city),
+      class_grade: normalizeLabel(u.class_grade),
+      teacher_name: normalizeLabel(u.teacher_name),
       games_played: u.games_played || 0,
       play_time_seconds: u.play_time_seconds || 0,
       score: u.score || 0,
@@ -349,10 +488,17 @@
     if (url === "/api/me") {
       if (!sess) return { user: null };
       if (sess.role === "guest") {
-        return { user: { id: null, username: "אורח", role: "guest", school: DEFAULT_SCHOOL, games_played: sess.games_played || 0, play_time_seconds: sess.play_time_seconds || 0, score: 0, creatures_captured: 0, achievements: [], avatar: defaultAvatar() } };
+        return { user: { id: null, username: "אורח", role: "guest", school: "", games_played: sess.games_played || 0, play_time_seconds: sess.play_time_seconds || 0, score: 0, creatures_captured: 0, achievements: [], avatar: defaultAvatar() } };
       }
       const u = await fetchUserById(sess.user_id);
       return { user: u ? publicUser(u) : null };
+    }
+
+    if (url === "/api/class/lookup" && method === "POST") {
+      const code = normalizeCode(body && body.code);
+      if (!code) return { found: false, class_info: null };
+      const info = await fetchClassByCode(code);
+      return { found: !!info, class_info: info };
     }
 
     if (url === "/api/login" && method === "POST") {
@@ -360,24 +506,38 @@
       const pw = String((body && body.password) || "");
       const u = await fetchUserById(uname);
       if (!u || u.password !== pw) throw new Error("שם משתמש או סיסמה שגויים");
-      saveSession({ user_id: docIdFor(u.username), role: u.role, school: normalizeSchool(u.school) });
+      saveSession({ user_id: docIdFor(u.username), role: u.role, school: normalizeCode(u.school) });
       return { user: publicUser(u) };
     }
 
     if (url === "/api/register" && method === "POST") {
       const uname = String((body && body.username) || "").trim();
       const pw = String((body && body.password) || "");
-      const school = normalizeSchool(body && body.school);
+      const rawCode = normalizeCode(body && body.school);
       if (uname.length < 2) throw new Error("שם משתמש קצר מדי");
       if (pw.length < 3) throw new Error("סיסמה קצרה מדי");
+
+      let classInfo = null;
+      if (rawCode) {
+        classInfo = await fetchClassByCode(rawCode);
+        if (!classInfo) {
+          throw new Error("קוד הכיתה לא נמצא. בדקו עם המורה או השאירו ריק למשחק חופשי");
+        }
+      }
+
       const existing = await fetchUserById(uname);
       if (existing) throw new Error("שם המשתמש כבר קיים");
+
       const newUser = {
         id: docIdFor(uname),
         username: uname,
         password: pw,
         role: "child",
-        school,
+        school: classInfo ? classInfo.code : "",
+        school_name: classInfo ? normalizeLabel(classInfo.school_name) : "",
+        city: classInfo ? normalizeLabel(classInfo.city) : "",
+        class_grade: classInfo ? normalizeLabel(classInfo.grade) : "",
+        teacher_name: classInfo ? normalizeLabel(classInfo.teacher_name) : "",
         games_played: 0,
         play_time_seconds: 0,
         score: 0,
@@ -388,14 +548,69 @@
         column_stats: {},
       };
       await upsertUser(newUser);
-      saveSession({ user_id: newUser.id, role: "child", school });
+      saveSession({ user_id: newUser.id, role: "child", school: newUser.school });
       return { user: publicUser(newUser) };
     }
 
+    if (url === "/api/teacher/register" && method === "POST") {
+      const uname = String((body && body.username) || "").trim();
+      const pw = String((body && body.password) || "");
+      const schoolName = normalizeLabel(body && body.school_name);
+      const city = "";
+      const grade = "";
+      const teacherName = normalizeLabel(body && body.teacher_name);
+
+      if (uname.length < 2) throw new Error("שם משתמש קצר מדי");
+      if (pw.length < 3) throw new Error("סיסמה קצרה מדי");
+      if (schoolName.length < 2) throw new Error("נא להזין שם בית ספר");
+      if (teacherName.length < 2) throw new Error("נא להזין שם מורה / כיתה");
+
+      const existing = await fetchUserById(uname);
+      if (existing) throw new Error("שם המשתמש כבר קיים");
+
+      const allClasses = await fetchAllClasses();
+      const code = generateUniqueClassCode(allClasses.map((c) => c.code));
+      const today = new Date().toISOString().slice(0, 10);
+
+      const classInfo = {
+        code,
+        school_name: schoolName,
+        city,
+        grade,
+        teacher_name: teacherName,
+        owner_username: uname,
+        created_at: today,
+      };
+      await upsertClass(classInfo);
+
+      const newTeacher = {
+        id: docIdFor(uname),
+        username: uname,
+        password: pw,
+        role: "admin",
+        school: code,
+        school_name: schoolName,
+        city,
+        class_grade: grade,
+        teacher_name: teacherName,
+        games_played: 0,
+        play_time_seconds: 0,
+        score: 0,
+        creatures_captured: 0,
+        created_at: today,
+        achievements: [],
+        avatar: defaultAvatar(),
+        column_stats: {},
+      };
+      await upsertUser(newTeacher);
+      saveSession({ user_id: newTeacher.id, role: "admin", school: code });
+      return { user: publicUser(newTeacher), class_info: classInfo };
+    }
+
     if (url === "/api/guest" && method === "POST") {
-      const guestSess = { user_id: null, role: "guest", school: DEFAULT_SCHOOL, games_played: 0, play_time_seconds: 0 };
+      const guestSess = { user_id: null, role: "guest", school: "", games_played: 0, play_time_seconds: 0 };
       saveSession(guestSess);
-      return { user: { id: null, username: "אורח", role: "guest", school: DEFAULT_SCHOOL, games_played: 0, play_time_seconds: 0, score: 0, creatures_captured: 0, achievements: [], avatar: defaultAvatar() } };
+      return { user: { id: null, username: "אורח", role: "guest", school: "", games_played: 0, play_time_seconds: 0, score: 0, creatures_captured: 0, achievements: [], avatar: defaultAvatar() } };
     }
 
     if (url === "/api/logout" && method === "POST") {
@@ -498,36 +713,122 @@
     }
 
     if (url === "/api/leaderboard") {
-      const users = await fetchAllUsers();
+      const [users, classList] = await Promise.all([fetchAllUsers(), fetchAllClasses()]);
+      const classByCode = {};
+      classList.forEach((c) => { classByCode[normalizeCode(c.code)] = c; });
+
       const children = users.filter((u) => u.role === "child");
+
+      // 1. דירוג אישי כללי (כולל שחקנים חופשיים)
       const leaders = children
         .slice()
         .sort((a, b) => (b.score || 0) - (a.score || 0))
-        .slice(0, 10)
-        .map((u) => ({
-          username: u.username,
-          school: normalizeSchool(u.school),
-          score: u.score || 0,
-          creatures_captured: u.creatures_captured || 0,
-          play_time_seconds: u.play_time_seconds || 0,
-        }));
+        .slice(0, 20)
+        .map((u) => {
+          const code = normalizeCode(u.school);
+          const ci = code ? classByCode[code] : null;
+          return {
+            username: u.username,
+            school: code,
+            school_name: (ci && ci.school_name) || u.school_name || "",
+            city: (ci && ci.city) || u.city || "",
+            class_grade: (ci && ci.grade) || u.class_grade || "",
+            score: u.score || 0,
+            creatures_captured: u.creatures_captured || 0,
+            play_time_seconds: u.play_time_seconds || 0,
+          };
+        });
 
-      // דירוג בתי ספר הוגן לפי ממוצע נקודות לתלמיד!
+      // מקבצים רק ילדים המשויכים לכיתה אמיתית
+      const classMap = {};
       const schoolMap = {};
+      const cityMap = {};
+
       children.forEach((u) => {
-        const code = normalizeSchool(u.school);
-        if (!schoolMap[code]) schoolMap[code] = { school: code, students: 0, total_score: 0 };
-        schoolMap[code].students += 1;
-        schoolMap[code].total_score += (u.score || 0);
+        const code = normalizeCode(u.school);
+        if (!code) return;
+        const ci = classByCode[code] || {};
+        const schoolName = normalizeLabel(ci.school_name || u.school_name || code);
+        const cityName = normalizeLabel(ci.city || u.city || "");
+        const gradeName = normalizeLabel(ci.grade || u.class_grade || "");
+        const teacherName = normalizeLabel(ci.teacher_name || u.teacher_name || "");
+        const score = u.score || 0;
+
+        // 2. כיתות (בנפרד לפי קוד כיתה ושכבה)
+        if (!classMap[code]) {
+          classMap[code] = {
+            code,
+            school_name: schoolName,
+            city: cityName,
+            grade: gradeName,
+            teacher_name: teacherName,
+            students: 0,
+            total_score: 0,
+          };
+        }
+        classMap[code].students += 1;
+        classMap[code].total_score += score;
+
+        // 3. בתי ספר (מאחד את כל הכיתות באותו בית ספר ועיר)
+        const sKey = `${normalizeGroupKey(schoolName)}|${normalizeGroupKey(cityName)}`;
+        if (!schoolMap[sKey]) {
+          schoolMap[sKey] = {
+            school_name: schoolName,
+            city: cityName,
+            class_codes: new Set(),
+            students: 0,
+            total_score: 0,
+          };
+        }
+        schoolMap[sKey].class_codes.add(code);
+        schoolMap[sKey].students += 1;
+        schoolMap[sKey].total_score += score;
+
+        // 4. ערים
+        if (cityName) {
+          const cKey = normalizeGroupKey(cityName);
+          if (!cityMap[cKey]) {
+            cityMap[cKey] = {
+              city: cityName,
+              school_keys: new Set(),
+              students: 0,
+              total_score: 0,
+            };
+          }
+          cityMap[cKey].school_keys.add(sKey);
+          cityMap[cKey].students += 1;
+          cityMap[cKey].total_score += score;
+        }
       });
+
+      const byAvg = (a, b) => b.avg_score - a.avg_score || b.total_score - a.total_score;
+
+      const classes = Object.values(classMap)
+        .map((c) => ({ ...c, avg_score: c.students > 0 ? Math.round(c.total_score / c.students) : 0 }))
+        .sort(byAvg);
+
       const schools = Object.values(schoolMap)
         .map((s) => ({
-          ...s,
+          school_name: s.school_name,
+          city: s.city,
+          classes_count: s.class_codes.size,
+          students: s.students,
+          total_score: s.total_score,
           avg_score: s.students > 0 ? Math.round(s.total_score / s.students) : 0,
         }))
-        .sort((a, b) => b.avg_score - a.avg_score || b.total_score - a.total_score);
+        .sort(byAvg);
 
-      return { leaders, schools };
+      const cities = Object.values(cityMap)
+        .map((c) => ({
+          city: c.city,
+          schools_count: c.school_keys.size,
+          students: c.students,
+          total_score: c.total_score,
+          avg_score: c.students > 0 ? Math.round(c.total_score / c.students) : 0,
+        }))
+        .sort(byAvg);
+
+      return { leaders, schools: classes };
     }
 
     if (url === "/api/battle/target" && method === "POST") {
@@ -562,19 +863,34 @@
     }
 
     if (url === "/api/admin/users" && method === "GET") {
-      const users = await fetchAllUsers();
-      const adminUser = sess && sess.user_id ? await fetchUserById(sess.user_id) : null;
-      const adminSchool = adminUser ? normalizeSchool(adminUser.school) : DEFAULT_SCHOOL;
-      // האדמין צופה רק בתלמידים מאותו קוד בית ספר שלו!
+      const [users, adminUser] = await Promise.all([
+        fetchAllUsers(),
+        sess && sess.user_id ? fetchUserById(sess.user_id) : Promise.resolve(null),
+      ]);
+      const adminCode = adminUser ? normalizeCode(adminUser.school) : DEFAULT_SCHOOL_CODE;
+      const classInfo = (await fetchClassByCode(adminCode)) || {
+        code: adminCode,
+        school_name: (adminUser && adminUser.school_name) || adminCode,
+        city: (adminUser && adminUser.city) || "",
+        grade: (adminUser && adminUser.class_grade) || "",
+        teacher_name: (adminUser && adminUser.teacher_name) || "",
+      };
+      // המורה צופה רק בתלמידים מאותו קוד כיתה שלו!
       const filtered = users.filter(
-        (u) => normalizeSchool(u.school) === adminSchool && u.role !== "admin"
+        (u) => normalizeCode(u.school) === adminCode && u.role !== "admin"
       );
-      return { school: adminSchool, users: filtered.map(publicUser) };
+      return { school: adminCode, class_info: classInfo, users: filtered.map(publicUser) };
     }
 
     if (url.startsWith("/api/admin/users/") && method === "DELETE") {
       const id = decodeURIComponent(url.split("/").pop());
-      await deleteUserDoc(id);
+      const adminUser = sess && sess.user_id ? await fetchUserById(sess.user_id) : null;
+      const targetUser = await fetchUserById(id);
+      if (adminUser && targetUser && targetUser.role !== "admin") {
+        if (normalizeCode(targetUser.school) === normalizeCode(adminUser.school)) {
+          await deleteUserDoc(id);
+        }
+      }
       return { ok: true };
     }
 
