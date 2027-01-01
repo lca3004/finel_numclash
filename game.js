@@ -472,6 +472,7 @@
     $("hud-games").textContent = data.games_played;
     $("status-banner").textContent = "הביסו 5 יצורים שונים במפה כדי לזמן את הבוס האגדי! (0/5)";
     updateHud();
+    resizeMapCanvas();
     renderMap(performance.now());
   }
 
@@ -2288,19 +2289,53 @@
     tbody.innerHTML = "";
 
     data.users.forEach((u) => {
+      const recText =
+        typeof u.analysis === "string"
+          ? u.analysis
+          : (u.analysis && u.analysis.recommendation) || "אין עדיין נתוני תרגול";
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td>${u.username}</td>
+        <td><strong>${u.username}</strong></td>
         <td>${u.role === "admin" ? "מנהל" : "ילד"}</td>
         <td>${u.games_played}</td>
         <td>${formatTime(u.play_time_seconds)}</td>
         <td>${u.score}</td>
         <td>${u.creatures_captured}/6</td>
         <td>${u.achievements_count || 0}/20</td>
-        <td style="font-size:0.8rem;color:#38bdf8">${u.analysis || "-"}</td>
+        <td style="font-size:0.8rem;color:#38bdf8">${recText}</td>
         <td>${u.username === "admin" ? "-" : `<button class="btn btn-danger btn-sm del-user" data-id="${u.id}">מחק</button>`}</td>
       `;
       tbody.appendChild(tr);
+
+      // טבלת תרגילים נכונים/סה"כ בכל עמודת כפל (×2 עד ×9) עבור כל ילד
+      if (u.role !== "admin") {
+        const stats = u.column_stats || {};
+        const cols = [2, 3, 4, 5, 6, 7, 8, 9];
+        const headerCells = cols.map((c) => `<th>×${c}</th>`).join("");
+        const valueCells = cols
+          .map((c) => {
+            const st = stats[String(c)] || stats[c];
+            const ok = st ? (st.correct || 0) : 0;
+            const bad = st ? (st.wrong || 0) : 0;
+            const total = ok + bad;
+            if (total === 0) return `<td class="col-none">—</td>`;
+            const pct = Math.round((ok / total) * 100);
+            const cls = pct >= 80 ? "col-good" : pct >= 50 ? "col-mid" : "col-weak";
+            return `<td class="${cls}">${ok}/${total}</td>`;
+          })
+          .join("");
+        const subTr = document.createElement("tr");
+        subTr.className = "admin-col-row";
+        subTr.innerHTML = `
+          <td colspan="9">
+            <table class="admin-col-table" dir="ltr">
+              <thead><tr>${headerCells}</tr></thead>
+              <tbody><tr>${valueCells}</tr></tbody>
+            </table>
+          </td>
+        `;
+        tbody.appendChild(subTr);
+      }
     });
 
     tbody.querySelectorAll(".del-user").forEach((btn) => {
@@ -2493,6 +2528,31 @@
       }
     });
   }
+
+
+  function resizeMapCanvas() {
+    const canvas = $("map-canvas");
+    const mapArea = document.querySelector(".map-area");
+    if (!canvas || !mapArea) return;
+    const isMobileLandscape = window.innerHeight <= 560 && window.innerWidth > window.innerHeight;
+    if (isMobileLandscape) {
+      const rect = mapArea.getBoundingClientRect();
+      if (rect.width > 50 && rect.height > 50) {
+        const w = Math.max(320, Math.round(rect.width));
+        const h = Math.max(200, Math.round(rect.height));
+        const maxW = state.worldMap.length ? state.worldMap[0].length * TILE_SIZE : w;
+        const maxH = state.worldMap.length ? state.worldMap.length * TILE_SIZE : h;
+        canvas.width = Math.min(w, maxW);
+        canvas.height = Math.min(h, maxH);
+      }
+    } else {
+      canvas.width = 704;
+      canvas.height = 528;
+    }
+    if (state.mode === "MAP") renderMap(performance.now());
+  }
+  window.addEventListener("resize", resizeMapCanvas);
+  window.addEventListener("orientationchange", () => setTimeout(resizeMapCanvas, 150));
 
   initJoystick();
   requestAnimationFrame(gameLoop);

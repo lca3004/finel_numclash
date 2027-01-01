@@ -1202,3 +1202,60 @@ body {
     font-size: 0.88rem !important;
   }
 }
+
+
+/* טבלת לוח הכפל לכל ילד בלוח המנהל */
+.admin-col-row td {
+  padding: 6px 8px 12px !important;
+  background: rgba(15, 23, 42, 0.55);
+  border-bottom: 2px solid #334155 !important;
+}
+.admin-col-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  text-align: center;
+  margin-top: 2px;
+}
+.admin-col-table th {
+  background: #1e293b;
+  color: #cbd5e1;
+  padding: 3px 4px;
+  border: 1px solid #334155;
+  text-align: center !important;
+}
+.admin-col-table td {
+  padding: 4px !important;
+  border: 1px solid #334155 !important;
+  font-weight: bold;
+  text-align: center !important;
+}
+.col-good { background: rgba(34, 197, 94, 0.25); color: #86efac; }
+.col-mid  { background: rgba(250, 204, 21, 0.22); color: #fde047; }
+.col-weak { background: rgba(239, 68, 68, 0.26); color: #fca5a5; }
+.col-none { background: rgba(30, 41, 59, 0.6); color: #64748b; }
+
+/* מובייל אופקי (Safari & Chrome): מפה רחבה ללא שוליים שחורים */
+@media (max-height: 560px) and (orientation: landscape) {
+  #map-canvas {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover;
+  }
+  .side-panel {
+    max-height: 44px !important;
+    padding: 2px 8px !important;
+  }
+  #hand-preview .card-chip {
+    padding: 2px 7px !important;
+    font-size: 0.78rem !important;
+    min-width: 30px;
+  }
+  .status-banner {
+    font-size: 0.68rem !important;
+    padding: 2px 8px !important;
+    top: 4px;
+  }
+}

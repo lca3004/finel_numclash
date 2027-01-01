@@ -117,6 +117,7 @@
       achievements: u.achievements || [],
       achievements_count: (u.achievements || []).length,
       avatar: u.avatar || defaultAvatar(),
+      column_stats: u.column_stats || {},
       analysis: buildColumnAnalysis(u.column_stats),
     };
   }
