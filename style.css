@@ -1396,3 +1396,104 @@ body {
   font-size: 0.8rem;
   margin-top: 2px;
 }
+
+
+/* תצוגת תיבת תרגול (Chest) קומפקטית — מותאמת למקלדת נפתחת בפלאפון ללא גלילה */
+.chest-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.chest-inline-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  #chest-modal.modal {
+    align-items: flex-start !important;
+    padding: 6px !important;
+  }
+  #chest-modal .chest-modal-card {
+    width: 96vw !important;
+    max-width: 680px !important;
+    padding: 8px 12px !important;
+    border-radius: 14px !important;
+  }
+  #chest-modal .chest-head-row {
+    justify-content: space-between;
+    margin-bottom: 2px;
+  }
+  #chest-modal #chest-title {
+    font-size: 0.98rem !important;
+    margin: 0 !important;
+  }
+  #chest-modal .chest-sub {
+    display: none !important;
+  }
+  #chest-modal .streak-stars {
+    font-size: 1rem !important;
+    margin: 0 !important;
+  }
+  #chest-modal .chest-inline-form {
+    flex-direction: row !important;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 !important;
+  }
+  #chest-modal .big-question {
+    font-size: 1.35rem !important;
+    margin: 0 !important;
+    white-space: nowrap;
+  }
+  #chest-modal .answer-input {
+    width: 96px !important;
+    padding: 6px 8px !important;
+    font-size: 1.15rem !important;
+    margin: 0 !important;
+  }
+  #chest-modal #chest-submit-btn {
+    padding: 7px 14px !important;
+    font-size: 0.9rem !important;
+    white-space: nowrap;
+  }
+  #chest-modal .feedback-msg {
+    margin: 2px 0 !important;
+    font-size: 0.78rem !important;
+    min-height: 16px;
+  }
+  #chest-modal .chest-footer-actions {
+    margin-top: 2px !important;
+  }
+
+  /* הידוק נוסף למודאל הקרב במסך נמוך מאוד (כשהסרגל פתוח) */
+  #battle-modal .battle-card {
+    padding: 6px 10px !important;
+    gap: 2px !important;
+    overflow-y: auto !important;
+  }
+  #battle-modal .expr-box {
+    min-height: 26px !important;
+    padding: 2px 8px !important;
+    font-size: 0.96rem !important;
+  }
+  #battle-modal .op-btn {
+    height: 28px !important;
+    width: 34px !important;
+    font-size: 0.98rem !important;
+  }
+  #battle-modal .hand-btn {
+    height: 34px !important;
+    min-width: 38px !important;
+    font-size: 0.9rem !important;
+  }
+  #battle-modal .modal-actions .btn {
+    padding: 5px 12px !important;
+    font-size: 0.85rem !important;
+  }
+}

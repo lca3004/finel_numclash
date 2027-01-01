@@ -2508,6 +2508,11 @@
   };
 
   window.addEventListener("keydown", (e) => {
+    if (state.mode === "BATTLE" && e.key === "Enter") {
+      e.preventDefault();
+      attackCreature();
+      return;
+    }
     if (state.mode !== "MAP") return;
     const dir = keyToDir(e.key);
     if (dir) { e.preventDefault(); keysHeld.add(dir); }
@@ -2521,8 +2526,15 @@
     resetJoystick();
   });
 
-  $("chest-submit-btn").addEventListener("click", submitChestAnswer);
-  $("chest-answer").addEventListener("keydown", (e) => { if (e.key === "Enter") submitChestAnswer(); });
+  if ($("chest-form")) {
+    $("chest-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitChestAnswer();
+    });
+  } else {
+    $("chest-submit-btn").addEventListener("click", submitChestAnswer);
+    $("chest-answer").addEventListener("keydown", (e) => { if (e.key === "Enter") submitChestAnswer(); });
+  }
   $("chest-close-btn").addEventListener("click", () => {
     $("chest-modal").classList.add("hidden");
     state.mode = "MAP";
