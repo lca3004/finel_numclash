@@ -364,7 +364,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 14px;
-  z-index: 50;
+  z-index: 1200;
 }
 
 .modal-card {
@@ -1495,5 +1495,80 @@ body {
   #battle-modal .modal-actions .btn {
     padding: 5px 12px !important;
     font-size: 0.85rem !important;
+  }
+}
+
+
+/* תיקון סופי למובייל: הסתרת כפתור ☰ מעל מודאלים + פס קלפים תחתון דק בשורה אחת (גם עם 12/12 קלפים) */
+body:has(.modal:not(.hidden)) .mobile-menu-btn {
+  display: none !important;
+}
+
+@media (max-width: 960px), (max-height: 560px) and (orientation: landscape) {
+  .side-panel {
+    width: 100% !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+    padding: 2px 8px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+  .side-panel .panel-block {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  .side-panel .panel-block h3 {
+    font-size: 0.72rem !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  #hand-preview,
+  #hand-preview.hand-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    gap: 4px !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    align-items: center !important;
+  }
+  #hand-preview .card-chip,
+  #hand-preview .hand-btn {
+    flex: 0 0 auto !important;
+    padding: 2px 7px !important;
+    font-size: 0.78rem !important;
+    height: 28px !important;
+    min-width: 30px !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .legend-block {
+    display: none !important;
+  }
+  #battle-modal.modal {
+    padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)) !important;
+  }
+  #battle-modal .battle-hand {
+    justify-content: safe center !important;
+    -webkit-overflow-scrolling: touch;
   }
 }
