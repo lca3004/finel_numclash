@@ -82,6 +82,7 @@
     wildGrassDistance: 0,
     lastGrassCoinTile: null,
     chestMistakeInCurrent: false,
+    retryQueue: [],
     battleTookDamage: false,
     floatingTexts: [], // {text, x, y, life, color}
     battleCooldownUntil: 0,
@@ -1621,6 +1622,10 @@
       column: chest.column,
       grade_level: state.gradeLevel,
     });
+    if (state.retryQueue && state.retryQueue.length > 0 && Array.isArray(data.questions)) {
+      const rq = state.retryQueue.shift();
+      data.questions[0] = rq;
+    }
     state.chestQuestions = data.questions;
     state.chestIndex = 0;
 
@@ -2285,6 +2290,8 @@
     keysHeld.clear();
     resetJoystick();
     const data = await api("/api/admin/users");
+    const schoolBadge = $("admin-school-badge");
+    if (schoolBadge) schoolBadge.textContent = `בי"ס: ${data.school || "RAMON4"}`;
     const tbody = $("admin-tbody");
     tbody.innerHTML = "";
 
@@ -2366,9 +2373,11 @@
   $("register-btn").addEventListener("click", async () => {
     hideAuthError();
     try {
+      const schoolEl = $("school-input");
       const data = await api("/api/register", "POST", {
         username: $("username-input").value,
         password: $("password-input").value,
+        school: schoolEl ? schoolEl.value : "RAMON4",
       });
       await enterGameWithUser(data.user);
     } catch (err) { showAuthError(err.message); }
