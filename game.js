@@ -84,6 +84,7 @@
   ];
 
   const state = {
+    upgrades: { extra_hearts: 0, coin_bonus: 0, extra_hand: 0 },
     user: null,
     gradeLevel: "3-4",
     muted: false,
@@ -91,7 +92,7 @@
     creatures: [],
     chests: [],
     stations: [],
-    player: { x: 66, y: 66, facing: "down", hearts: getMaxPlayerHearts(), walkPhase: 0, isMoving: false },
+    player: { x: 66, y: 66, facing: "down", hearts: MAX_PLAYER_HEARTS, walkPhase: 0, isMoving: false },
     avatar: { shirt: "blue", hat: "cap", skin: "none", owned: ["shirt_blue", "hat_cap", "skin_none"] },
     achievements: new Set(),
     openedChestIds: new Set(),
