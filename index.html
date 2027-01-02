@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>NumClash — הרפתקת לוח הכפל והקלפים</title>
-  <link rel="stylesheet" href="./style.css?v=22" />
+  <link rel="stylesheet" href="./style.css?v=23" />
 </head>
 <body>
   <div id="toast-container" class="toast-container"></div>
@@ -121,6 +121,8 @@
       <div class="top-actions">
         <button id="mute-btn" class="btn btn-secondary btn-sm" title="השתק/הפעל צליל">🔊</button>
         <button id="fullscreen-btn" class="btn btn-secondary btn-sm" title="מסך מלא לרוחב">⛶</button>
+        <button id="tutorial-btn" class="btn btn-secondary btn-sm" title="הסבר על המשחק">❓</button>
+        <button id="upgrades-btn" class="btn btn-warning btn-sm">⬆️ שדרוגים</button>
         <button id="wardrobe-btn" class="btn btn-primary btn-sm">👕 דמות</button>
         <button id="achievements-btn" class="btn btn-info btn-sm">🎖️ הישגים</button>
         <button id="leaderboard-btn" class="btn btn-success btn-sm">🏆 שיאים</button>
@@ -175,6 +177,7 @@
   <!-- מודאל אתגר תיבת כפל -->
   <div id="chest-modal" class="modal hidden">
     <div class="modal-card chest-modal-card">
+      <button id="chest-close-btn" type="button" class="modal-x-btn" aria-label="סגור">✕</button>
       <div class="chest-head-row">
         <h2 id="chest-title">תיבת תרגול</h2>
         <div id="chest-streak" class="streak-stars">☆ ☆ ☆</div>
@@ -186,15 +189,14 @@
         <button id="chest-submit-btn" type="submit" class="btn btn-success">✓ בדוק</button>
       </form>
       <div id="chest-feedback" class="feedback-msg"></div>
-      <div class="modal-actions chest-footer-actions">
-        <button id="chest-close-btn" type="button" class="btn btn-secondary btn-sm">🗺️ מפה</button>
-      </div>
+
     </div>
   </div>
 
   <!-- מודאל קרב יצור (כולל סוגריים!) -->
   <div id="battle-modal" class="modal hidden">
     <div id="battle-card-box" class="modal-card battle-card">
+      <button id="battle-flee-btn" type="button" class="modal-x-btn" aria-label="סגור וברח">✕</button>
       <div class="battle-header">
         <div>
           <h2 id="battle-creature-name">יצור</h2>
@@ -235,7 +237,6 @@
 
       <div class="modal-actions">
         <button id="battle-attack-btn" class="btn btn-success">⚔️ תקוף!</button>
-        <button id="battle-flee-btn" class="btn btn-danger">🏃 ברח</button>
       </div>
     </div>
   </div>
@@ -243,6 +244,7 @@
   <!-- מודאל חנות: 2 חלוניות (בונוסים / סקינים ויזואליים) -->
   <div id="shop-modal" class="modal hidden">
     <div class="modal-card shop-modal-card">
+      <button id="shop-close-btn" type="button" class="modal-x-btn" aria-label="סגור">✕</button>
       <div class="admin-head">
         <h2>🏪 חנות</h2>
         <div class="shop-coins-pill"><strong id="shop-coins">0</strong> 🪙</div>
@@ -262,8 +264,8 @@
             <strong>50🪙</strong>
           </button>
           <button class="shop-item-btn shop-bonus-card" data-cat="card" data-item="reroll" data-cost="70">
-            <span class="shop-big-icon">🔄</span>
-            <span class="shop-short-lbl">החלפה</span>
+            <span class="shop-big-icon">🎲</span>
+            <span class="shop-short-lbl">החלף מטרה</span>
             <strong>70🪙</strong>
           </button>
           <button class="shop-item-btn shop-bonus-card" data-cat="card" data-item="joker" data-cost="100">
@@ -326,9 +328,7 @@
       </div>
 
       <div id="shop-feedback" class="feedback-msg"></div>
-      <div class="modal-actions">
-        <button id="shop-close-btn" class="btn btn-secondary">🗺️ מפה</button>
-      </div>
+
     </div>
   </div>
 
@@ -445,9 +445,75 @@
     </div>
   </div>
 
+  <!-- מודאל טוטוריאל לפתיחה ראשונה + מקרא קלפים -->
+  <div id="tutorial-modal" class="modal hidden">
+    <div class="modal-card tutorial-card">
+      <button id="tutorial-close-btn" type="button" class="modal-x-btn" aria-label="סגור">✕</button>
+      <h2>איך משחקים ב-NumClash?</h2>
+      <div class="tutorial-grid">
+        <div class="tut-item">
+          <div class="tut-icon">🕹️</div>
+          <strong>1. זזים במפה</strong>
+          <p>חצים / WASD במחשב, או אצבע על המסך בטלפון (ג'ויסטיק מרחף).</p>
+        </div>
+        <div class="tut-item">
+          <div class="tut-icon">📦</div>
+          <strong>2. פותחים תיבות</strong>
+          <p>3 תרגילים ברצף = קלפים ומטבעות. טעות? השאלה תחזור לתרגול חוזר!</p>
+        </div>
+        <div class="tut-item">
+          <div class="tut-icon">⚔️</div>
+          <strong>3. נלחמים ביצורים</strong>
+          <p>מרכיבים תרגיל מהקלפים למספר המטרה. 5 ניצחונות פותחים את הבוס!</p>
+        </div>
+        <div class="tut-item">
+          <div class="tut-icon">🏪</div>
+          <strong>4. חנות, מזרקה ושדרוגים</strong>
+          <p>אוספים מטבעות לסקינים, ריפוי ושדרוגים קבועים שנשמרים לכל משחק.</p>
+        </div>
+      </div>
+
+      <h3 class="tut-subhead">🃏 סוגי הקלפים במשחק (לחיצה על קלף במפה = זריקה)</h3>
+      <div class="tut-cards-row">
+        <div class="tut-card-desc">
+          <span class="tut-badge">7</span>
+          <div><strong>מספר</strong> — בונה את התרגיל בקרב.</div>
+        </div>
+        <div class="tut-card-desc">
+          <span class="tut-badge joker">🃏</span>
+          <div><strong>ג'וקר</strong> — הופך לכל מספר שתבחר.</div>
+        </div>
+        <div class="tut-card-desc">
+          <span class="tut-badge dbl">⚡×2</span>
+          <div><strong>כוח כפול</strong> — מוריד 2 לבבות במכה.</div>
+        </div>
+        <div class="tut-card-desc">
+          <span class="tut-badge reroll">🎲</span>
+          <div><strong>החלף מטרה</strong> — מגריל מספר מטרה חדש בקרב.</div>
+        </div>
+      </div>
+
+      <button id="tutorial-start-btn" type="button" class="btn btn-success" style="margin-top:12px">יאללה, מתחילים! 🚀</button>
+    </div>
+  </div>
+
+  <!-- מודאל שדרוגים קבועים לשחקן -->
+  <div id="upgrades-modal" class="modal hidden">
+    <div class="modal-card upgrades-card">
+      <button id="upgrades-close-btn" type="button" class="modal-x-btn" aria-label="סגור">✕</button>
+      <div class="admin-head" style="justify-content:center;gap:12px">
+        <h2>⬆️ שדרוגים קבועים</h2>
+        <div class="shop-coins-pill"><strong id="upgrades-coins">0</strong> 🪙</div>
+      </div>
+      <p class="muted" style="font-size:0.84rem;margin:2px 0 10px">השדרוגים נשמרים בחשבון שלך גם למשחקים הבאים!</p>
+      <div id="upgrades-list" class="upgrades-grid"></div>
+      <div id="upgrades-feedback" class="feedback-msg"></div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="./local_api.js?v=22"></script>
-  <script src="./game.js?v=22"></script>
+  <script src="./local_api.js?v=23"></script>
+  <script src="./game.js?v=23"></script>
 </body>
 </html>

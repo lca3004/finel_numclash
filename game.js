@@ -1,6 +1,25 @@
 (() => {
   const TILE_SIZE = 44;
   const MAX_HAND_SIZE = 12;
+  const TUTORIAL_KEY = "numclash_seen_tutorial_v1";
+  const UPGRADE_DEFS = [
+    { key: "extra_hearts", icon: "❤️", title: "+1 לב הגנה מקס'", desc: "מגדיל את ההגנה הקבועה (עד 5 לבבות)", max: 2, costs: [80, 140] },
+    { key: "coin_bonus", icon: "🪙", title: "בונוס מטבעות", desc: "+5 מטבעות בונוס בכל פגיעה בקרב", max: 3, costs: [70, 120, 180] },
+    { key: "extra_hand", icon: "🃏", title: "תיק קלפים גדול", desc: "+2 מקומות נוספים לקלפים (עד 16)", max: 2, costs: [90, 150] },
+  ];
+  function getUpgrades() {
+    if (!state.upgrades) state.upgrades = { extra_hearts: 0, coin_bonus: 0, extra_hand: 0 };
+    return state.upgrades;
+  }
+  function getMaxPlayerHearts() {
+    return MAX_PLAYER_HEARTS + (getUpgrades().extra_hearts || 0);
+  }
+  function getMaxHandSize() {
+    return MAX_HAND_SIZE + (getUpgrades().extra_hand || 0) * 2;
+  }
+  function getCoinBonus() {
+    return (getUpgrades().coin_bonus || 0) * 5;
+  }
   const PLAYER_RADIUS = 12;
   const PLAYER_SPEED = 185;
   const MAX_PLAYER_HEARTS = 3;
@@ -72,7 +91,7 @@
     creatures: [],
     chests: [],
     stations: [],
-    player: { x: 66, y: 66, facing: "down", hearts: MAX_PLAYER_HEARTS, walkPhase: 0, isMoving: false },
+    player: { x: 66, y: 66, facing: "down", hearts: getMaxPlayerHearts(), walkPhase: 0, isMoving: false },
     avatar: { shirt: "blue", hat: "cap", skin: "none", owned: ["shirt_blue", "hat_cap", "skin_none"] },
     achievements: new Set(),
     openedChestIds: new Set(),
@@ -418,8 +437,14 @@
     if (user.role === "admin") $("admin-btn").classList.remove("hidden");
     else $("admin-btn").classList.add("hidden");
 
+    state.upgrades = { extra_hearts: 0, coin_bonus: 0, extra_hand: 0, ...(user.upgrades || {}) };
     await startNewGame();
     startPlayTimer();
+    try {
+      if (!localStorage.getItem(TUTORIAL_KEY)) {
+        openTutorialModal();
+      }
+    } catch (_) {}
   }
 
   async function startNewGame() {
@@ -443,7 +468,7 @@
       x: (state.playerStart ? state.playerStart.col : 13) * TILE_SIZE + TILE_SIZE / 2,
       y: (state.playerStart ? state.playerStart.row : 9) * TILE_SIZE + TILE_SIZE / 2,
       facing: "down",
-      hearts: MAX_PLAYER_HEARTS,
+      hearts: getMaxPlayerHearts(),
       walkPhase: 0,
       isMoving: false,
     };
@@ -494,12 +519,14 @@
   }
 
   function updateHud() {
-    $("hud-player-hearts").textContent = "❤️".repeat(state.player.hearts) + "🤍".repeat(Math.max(0, MAX_PLAYER_HEARTS - state.player.hearts));
+    $("hud-player-hearts").textContent = "❤️".repeat(state.player.hearts) + "🤍".repeat(Math.max(0, getMaxPlayerHearts() - state.player.hearts));
     $("hud-coins").textContent = state.coins;
     $("hud-combo").textContent = state.combo;
     $("hud-time").textContent = formatTime(state.playSeconds);
     $("hud-captured").textContent = `${state.capturedCount}/${state.creatures.length}`;
     $("hand-count").textContent = state.hand.length;
+    const h3 = $("hand-count").parentElement;
+    if (h3) h3.innerHTML = `🃏 הקלפים (<span id="hand-count">${state.hand.length}</span>/${getMaxHandSize()})`;
 
     const grid = $("hand-preview");
     grid.innerHTML = "";
@@ -511,6 +538,15 @@
       const div = document.createElement("div");
       div.className = `card-chip card-${c.type}`;
       div.textContent = c.label;
+      div.title = "לחץ כדי לזרוק קלף מהיד";
+      div.addEventListener("click", () => {
+        if (state.mode !== "MAP") return;
+        if (confirm(`לזרוק את הקלף "${c.label}" מהיד?`)) {
+          state.hand = state.hand.filter((x) => x.id !== c.id);
+          updateHud();
+          showToast(`הקלף ${c.label} הוסר מהיד`);
+        }
+      });
       grid.appendChild(div);
     });
   }
@@ -1585,7 +1621,7 @@
       keysHeld.clear();
       resetJoystick();
       if (station.kind === "heal") {
-        state.player.hearts = MAX_PLAYER_HEARTS;
+        state.player.hearts = getMaxPlayerHearts();
         playSuccessSfx();
         $("status-banner").textContent = "התרפאת בתחנת הריפוי! יש לך שוב 3 לבבות הגנה מלאים.";
         updateHud();
@@ -1664,7 +1700,7 @@
       if (state.chestIndex >= 3) {
         const reward = await api("/api/chest/reward", "POST", { column: state.activeChest.column });
         reward.cards.forEach((c, idx) => {
-          if (state.hand.length < MAX_HAND_SIZE) {
+          if (state.hand.length < getMaxHandSize()) {
             state.hand.push({
               id: `c_${Date.now()}_${idx}_${Math.random()}`,
               type: c.type,
@@ -1782,7 +1818,7 @@
     const cr = state.activeCreature;
     $("battle-creature-name").textContent = `${cr.name} (${cr.element})`;
     $("battle-hearts").textContent = "❤️ ".repeat(cr.current_hearts) + "🤍 ".repeat(Math.max(0, cr.max_hearts - cr.current_hearts));
-    $("battle-player-hearts").textContent = "ההגנה שלך: " + "❤️".repeat(state.player.hearts) + "🤍".repeat(Math.max(0, MAX_PLAYER_HEARTS - state.player.hearts));
+    $("battle-player-hearts").textContent = "ההגנה שלך: " + "❤️".repeat(state.player.hearts) + "🤍".repeat(Math.max(0, getMaxPlayerHearts() - state.player.hearts));
     $("battle-target").textContent = state.battleTarget;
 
     if (isBossFinalHeart()) $("boss-rule-banner").classList.remove("hidden");
@@ -1804,7 +1840,7 @@
           unlockAchievement("use_reroll");
           await loadNextBattleTarget();
           $("battle-feedback").style.color = "#38bdf8";
-          $("battle-feedback").textContent = "קלף רענון הופעל! הנה מטרה חדשה.";
+          $("battle-feedback").textContent = "🎲 המטרה הוחלפה למספר חדש!";
           updateHud();
           return;
         }
@@ -1909,7 +1945,7 @@
       if (state.combo >= 10) unlockAchievement("combo_10");
 
       const comboBonus = state.combo >= 3 ? 20 : 0;
-      const earnedCoins = (damage === 2 ? 20 : 12) + comboBonus;
+      const earnedCoins = (damage === 2 ? 20 : 12) + comboBonus + getCoinBonus();
       addScore((damage === 2 ? 90 : 50) + comboBonus);
 
       if (cr.current_hearts <= 0) {
@@ -1978,7 +2014,7 @@
 
       if (state.player.hearts <= 0) {
         cr.current_hearts = cr.max_hearts;
-        state.player.hearts = MAX_PLAYER_HEARTS;
+        state.player.hearts = getMaxPlayerHearts();
         state.player.x = (state.playerStart ? state.playerStart.col : 13) * TILE_SIZE + TILE_SIZE / 2;
         state.player.y = (state.playerStart ? state.playerStart.row : 9) * TILE_SIZE + TILE_SIZE / 2;
         $("battle-modal").classList.add("hidden");
@@ -2113,7 +2149,7 @@
         $("shop-feedback").textContent = "✓";
       } else if (item === "heal") {
         state.coins -= cost;
-        state.player.hearts = MAX_PLAYER_HEARTS;
+        state.player.hearts = getMaxPlayerHearts();
         playSuccessSfx();
         $("shop-feedback").style.color = "#22c55e";
         $("shop-feedback").textContent = "❤️❤️❤️";
@@ -2783,6 +2819,91 @@
       } catch (_) {
         window.prompt("העתק את קישור ההזמנה לכיתה:", inviteUrl);
       }
+    });
+  }
+
+  // =========================================================
+  // טוטוריאל פתיחה ראשונה + חלון שדרוגים קבועים (נשמר ב-Firebase)
+  // =========================================================
+  function openTutorialModal() {
+    state.mode = "TUTORIAL";
+    keysHeld.clear();
+    resetJoystick();
+    const m = $("tutorial-modal");
+    if (m) m.classList.remove("hidden");
+  }
+
+  function closeTutorialModal() {
+    const m = $("tutorial-modal");
+    if (m) m.classList.add("hidden");
+    try { localStorage.setItem(TUTORIAL_KEY, "1"); } catch (_) {}
+    state.mode = "MAP";
+  }
+
+  if ($("tutorial-btn")) $("tutorial-btn").addEventListener("click", openTutorialModal);
+  if ($("tutorial-close-btn")) $("tutorial-close-btn").addEventListener("click", closeTutorialModal);
+  if ($("tutorial-start-btn")) $("tutorial-start-btn").addEventListener("click", closeTutorialModal);
+
+  function renderUpgradesModal() {
+    const upg = getUpgrades();
+    if ($("upgrades-coins")) $("upgrades-coins").textContent = state.coins;
+    const list = $("upgrades-list");
+    if (!list) return;
+    list.innerHTML = "";
+    UPGRADE_DEFS.forEach((def) => {
+      const lvl = upg[def.key] || 0;
+      const isMax = lvl >= def.max;
+      const cost = isMax ? 0 : def.costs[lvl];
+      const pips = "●".repeat(lvl) + "○".repeat(Math.max(0, def.max - lvl));
+      const row = document.createElement("div");
+      row.className = "upgrade-row";
+      row.innerHTML = `
+        <div class="upgrade-info">
+          <strong>${def.icon} ${def.title}</strong>
+          <span>${def.desc}</span>
+          <div class="upgrade-pips">רמה ${lvl}/${def.max} · ${pips}</div>
+        </div>
+        <button class="btn ${isMax ? "btn-secondary" : "btn-success"} btn-sm" ${isMax ? "disabled" : ""}>
+          ${isMax ? "מקס'" : `${cost}🪙 שדרג`}
+        </button>
+      `;
+      const btn = row.querySelector("button");
+      if (!isMax) {
+        btn.addEventListener("click", async () => {
+          const fb = $("upgrades-feedback");
+          if (state.coins < cost) {
+            if (fb) { fb.style.color = "#f87171"; fb.textContent = "אין מספיק מטבעות!"; }
+            return;
+          }
+          state.coins -= cost;
+          upg[def.key] = lvl + 1;
+          if (def.key === "extra_hearts") state.player.hearts = Math.min(getMaxPlayerHearts(), state.player.hearts + 1);
+          updateHud();
+          renderUpgradesModal();
+          if (fb) { fb.style.color = "#4ade80"; fb.textContent = `✓ שודרג: ${def.title}!`; }
+          try {
+            await api("/api/upgrades/save", "POST", { upgrades: upg });
+          } catch (_) {}
+        });
+      }
+      list.appendChild(row);
+    });
+  }
+
+  if ($("upgrades-btn")) {
+    $("upgrades-btn").addEventListener("click", () => {
+      state.mode = "UPGRADES";
+      keysHeld.clear();
+      resetJoystick();
+      if ($("upgrades-feedback")) $("upgrades-feedback").textContent = "";
+      renderUpgradesModal();
+      if ($("upgrades-modal")) $("upgrades-modal").classList.remove("hidden");
+    });
+  }
+  if ($("upgrades-close-btn")) {
+    $("upgrades-close-btn").addEventListener("click", () => {
+      if ($("upgrades-modal")) $("upgrades-modal").classList.add("hidden");
+      state.mode = "MAP";
     });
   }
 

@@ -70,6 +70,10 @@
     return { shirt: "blue", hat: "cap", skin: "none", owned: ["shirt_blue", "hat_cap", "skin_none"] };
   }
 
+  function defaultUpgrades() {
+    return { extra_hearts: 0, coin_bonus: 0, extra_hand: 0 };
+  }
+
   function seededClasses() {
     const today = new Date().toISOString().slice(0, 10);
     return [
@@ -383,6 +387,7 @@
       achievements: u.achievements || [],
       achievements_count: (u.achievements || []).length,
       avatar: u.avatar || defaultAvatar(),
+      upgrades: { ...defaultUpgrades(), ...(u.upgrades || {}) },
       column_stats: u.column_stats || {},
       analysis: buildColumnAnalysis(u.column_stats),
     };
@@ -398,7 +403,7 @@
       const v = randInt(2, 9);
       return { type: "double_dmg", value: v, label: `${v} ⚡×2` };
     }
-    if (kind === "reroll") return { type: "reroll", value: null, label: "🔄 מטרה" };
+    if (kind === "reroll") return { type: "reroll", value: null, label: "🎲 החלף מטרה" };
     return makeNumberCard(randInt(2, 9));
   }
 
@@ -706,6 +711,17 @@
         const u = await fetchUserById(sess.user_id);
         if (u) {
           u.avatar = body.avatar;
+          await upsertUser(u);
+        }
+      }
+      return { ok: true };
+    }
+
+    if (url === "/api/upgrades/save" && method === "POST") {
+      if (sess && sess.user_id && body && body.upgrades) {
+        const u = await fetchUserById(sess.user_id);
+        if (u) {
+          u.upgrades = { ...defaultUpgrades(), ...body.upgrades };
           await upsertUser(u);
         }
       }
